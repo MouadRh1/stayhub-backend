@@ -12,35 +12,52 @@ class UserSeeder extends Seeder
     {
         // Admin
         User::create([
-            'name' => 'Admin',
+            'name' => 'Admin StayHub',
             'email' => 'admin@stayhub.com',
             'password' => Hash::make('password123'),
-            'phone' => '+33 6 12 34 56 78',
-            'address' => '123 Rue de l\'Administration, Paris, France',
+            'phone' => '+212 6 00 00 00 00',
+            'address' => '123 Boulevard Mohammed V, Casablanca, Maroc',
             'role' => 'admin',
             'status' => 'active',
-            
         ]);
 
-        // Owners (Propriétaires)
+        // Propriétaires Marocains
         $owners = [
             [
-                'name' => 'Marie Laurent',
-                'email' => 'marie@stayhub.com',
-                'phone' => '+33 6 22 33 44 55',
-                'address' => '45 Avenue des Propriétaires, Cannes, France',
+                'name' => 'Youssef Benali',
+                'email' => 'youssef@stayhub.com',
+                'phone' => '+212 6 11 22 33 44',
+                'address' => '45 Rue de la Kasbah, Marrakech, Maroc',
             ],
             [
-                'name' => 'Thomas Dubois',
-                'email' => 'thomas@stayhub.com',
-                'phone' => '+33 6 33 44 55 66',
-                'address' => '12 Rue des Hôtes, Nice, France',
+                'name' => 'Fatima Zahra',
+                'email' => 'fatima@stayhub.com',
+                'phone' => '+212 6 22 33 44 55',
+                'address' => '12 Avenue Hassan II, Rabat, Maroc',
             ],
             [
-                'name' => 'Sophie Martin',
-                'email' => 'sophie@stayhub.com',
-                'phone' => '+33 6 44 55 66 77',
-                'address' => '78 Chemin des Propriétaires, Chamonix, France',
+                'name' => 'Karim Mansouri',
+                'email' => 'karim@stayhub.com',
+                'phone' => '+212 6 33 44 55 66',
+                'address' => '78 Rue de la Mer, Casablanca, Maroc',
+            ],
+            [
+                'name' => 'Nadia Berrada',
+                'email' => 'nadia@stayhub.com',
+                'phone' => '+212 6 44 55 66 77',
+                'address' => '34 Rue des Orangers, Agadir, Maroc',
+            ],
+            [
+                'name' => 'Hassan El Idrissi',
+                'email' => 'hassan@stayhub.com',
+                'phone' => '+212 6 55 66 77 88',
+                'address' => '56 Rue du Souk, Fès, Maroc',
+            ],
+            [
+                'name' => 'Latifa Bennani',
+                'email' => 'latifa@stayhub.com',
+                'phone' => '+212 6 66 77 88 99',
+                'address' => '23 Rue des Jardins, Tanger, Maroc',
             ],
         ];
 
@@ -53,41 +70,58 @@ class UserSeeder extends Seeder
                 'address' => $owner['address'],
                 'role' => 'owner',
                 'status' => 'active',
-                
             ]);
         }
 
-        // Users (Voyageurs)
+        // Voyageurs Marocains
         $users = [
             [
-                'name' => 'Jean Dupont',
-                'email' => 'jean@example.com',
-                'phone' => '+33 6 11 22 33 44',
-                'address' => '23 Rue des Voyageurs, Lyon, France',
+                'name' => 'Mehdi El Alami',
+                'email' => 'mehdi@example.com',
+                'phone' => '+212 6 77 88 99 00',
+                'address' => '15 Rue de la Liberté, Casablanca, Maroc',
             ],
             [
-                'name' => 'Emma Petit',
-                'email' => 'emma@example.com',
-                'phone' => '+33 6 22 33 44 55',
-                'address' => '56 Avenue des Vacances, Marseille, France',
+                'name' => 'Salma Taibi',
+                'email' => 'salma@example.com',
+                'phone' => '+212 6 88 99 00 11',
+                'address' => '89 Avenue des FAR, Rabat, Maroc',
             ],
             [
-                'name' => 'Lucas Bernard',
-                'email' => 'lucas@example.com',
-                'phone' => '+33 6 33 44 55 66',
-                'address' => '89 Boulevard des Touristes, Bordeaux, France',
+                'name' => 'Omar Fassi',
+                'email' => 'omar@example.com',
+                'phone' => '+212 6 99 00 11 22',
+                'address' => '45 Rue du Marché, Marrakech, Maroc',
             ],
             [
-                'name' => 'Julie Roux',
-                'email' => 'julie@example.com',
-                'phone' => '+33 6 44 55 66 77',
-                'address' => '34 Rue des Explorateurs, Toulouse, France',
+                'name' => 'Leila Chraibi',
+                'email' => 'leila@example.com',
+                'phone' => '+212 6 00 11 22 33',
+                'address' => '67 Rue de la Plage, Agadir, Maroc',
             ],
             [
-                'name' => 'Pierre Durand',
-                'email' => 'pierre@example.com',
-                'phone' => '+33 6 55 66 77 88',
-                'address' => '67 Chemin des Découvertes, Strasbourg, France',
+                'name' => 'Rachid El Mansouri',
+                'email' => 'rachid@example.com',
+                'phone' => '+212 6 11 22 33 44',
+                'address' => '23 Rue de la Médina, Fès, Maroc',
+            ],
+            [
+                'name' => 'Noura Bennis',
+                'email' => 'noura@example.com',
+                'phone' => '+212 6 22 33 44 55',
+                'address' => '78 Rue du Port, Tanger, Maroc',
+            ],
+            [
+                'name' => 'Said Bouazza',
+                'email' => 'said@example.com',
+                'phone' => '+212 6 33 44 55 66',
+                'address' => '12 Rue des Oliviers, Meknès, Maroc',
+            ],
+            [
+                'name' => 'Ghita Khamlichi',
+                'email' => 'ghita@example.com',
+                'phone' => '+212 6 44 55 66 77',
+                'address' => '45 Rue du Riad, Essaouira, Maroc',
             ],
         ];
 
@@ -100,15 +134,13 @@ class UserSeeder extends Seeder
                 'address' => $user['address'],
                 'role' => 'user',
                 'status' => 'active',
-                
             ]);
         }
 
-        // Create 10 additional random users
+        // 10 utilisateurs aléatoires supplémentaires
         User::factory(10)->create([
             'role' => 'user',
             'status' => 'active',
-            
         ]);
     }
 }

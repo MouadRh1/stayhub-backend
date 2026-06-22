@@ -14,56 +14,6 @@ use App\Http\Controllers\Api\AdminController;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-Route::get('/test-gemini', function() {
-    $apiKey = config('services.gemini.key');
-    
-    if (!$apiKey) {
-        return response()->json(['error' => 'Clé API manquante'], 500);
-    }
-    
-    $results = [];
-    
-    // Tester différentes URLs
-    $urls = [
-        'https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent',
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
-    ];
-    
-    foreach ($urls as $baseUrl) {
-        $url = $baseUrl . '?key=' . $apiKey;
-        try {
-            $response = Http::timeout(10)
-                ->withOptions(['verify' => false])
-                ->post($url, [
-                    'contents' => [
-                        [
-                            'parts' => [['text' => 'Dis bonjour en 3 mots']],
-                        ]
-                    ]
-                ]);
-            
-            $results[$url] = [
-                'status' => $response->status(),
-                'success' => $response->successful(),
-                'data' => $response->successful() ? $response->json() : substr($response->body(), 0, 300),
-            ];
-            
-            if ($response->successful()) {
-                break;
-            }
-            
-        } catch (\Exception $e) {
-            $results[$url] = ['error' => $e->getMessage()];
-        }
-    }
-    
-    return response()->json([
-        'api_key' => substr($apiKey, 0, 10) . '...',
-        'api_key_length' => strlen($apiKey),
-        'results' => $results,
-    ]);
-});
-
 // Chatbot Routes (public)
 Route::post('/chatbot/start', [ChatbotController::class, 'startConversation']);
 Route::post('/chatbot/message', [ChatbotController::class, 'sendMessage']);
@@ -76,7 +26,6 @@ Route::get('/spaces', [SpaceController::class, 'index']);
 Route::get('/spaces/popular', [SpaceController::class, 'popular']);
 Route::get('/spaces/trending-destinations', [SpaceController::class, 'trendingDestinations']);
 Route::get('/spaces/{id}', [SpaceController::class, 'show']);
-// Route::get('/spaces/{spaceId}/reviews', [ReviewController::class, 'spaceReviews']);
 
 // Protected Routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -100,12 +49,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/reservations/{id}', [ReservationController::class, 'show']);
     Route::put('/reservations/{id}', [ReservationController::class, 'update']);
     Route::post('/reservations/{id}/cancel', [ReservationController::class, 'cancel']);
-
-    // Reviews
-    // Route::post('/reviews', [ReviewController::class, 'store']);
-    // Route::get('/reviews/{id}', [ReviewController::class, 'show']);
-    // Route::put('/reviews/{id}/respond', [ReviewController::class, 'respond']);
-    // Route::get('/my-reviews', [ReviewController::class, 'myReviews']);
 
     // Favorites
     Route::get('/favorites', [FavoriteController::class, 'index']);
@@ -136,14 +79,21 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // Admin Routes
-Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
     Route::get('/users', [AdminController::class, 'users']);
     Route::get('/spaces', [AdminController::class, 'spaces']);
     Route::get('/reservations', [AdminController::class, 'reservations']);
     Route::get('/statistics', [AdminController::class, 'statistics']);
     Route::post('/spaces/{id}/approve', [AdminController::class, 'approveSpace']);
     Route::post('/spaces/{id}/reject', [AdminController::class, 'rejectSpace']);
+    Route::delete('/spaces/{id}', [AdminController::class, 'deleteSpace']);
     Route::post('/users/{id}/suspend', [AdminController::class, 'suspendUser']);
     Route::post('/users/{id}/activate', [AdminController::class, 'activateUser']);
+    Route::delete('/users/{id}', [AdminController::class, 'deleteUser']);
+    Route::get('/chatbot/stats', [ChatbotController::class, 'stats']);
+
+    Route::put('/reservations/{id}', [AdminController::class, 'updateReservation']); // AJOUTER
+    Route::delete('/reservations/{id}', [AdminController::class, 'deleteReservation']); // AJOUTER
+    
     Route::get('/chatbot/stats', [ChatbotController::class, 'stats']);
 });
