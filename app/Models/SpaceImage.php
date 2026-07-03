@@ -9,6 +9,8 @@ class SpaceImage extends Model
 {
     use HasFactory;
 
+    protected $table = 'space_images';
+
     protected $fillable = [
         'space_id',
         'image_path',
@@ -21,32 +23,30 @@ class SpaceImage extends Model
         'order' => 'integer',
     ];
 
-    // Relation avec l'espace
     public function space()
     {
         return $this->belongsTo(Space::class);
     }
 
-    // Accesseur pour l'URL de l'image
+    // Accesseur pour l'URL complète, même logique que featured_image dans Space
     public function getImagePathAttribute($value)
     {
-        // Si c'est une URL externe (Unsplash)
+        if (!$value) {
+            return null;
+        }
+
         if (filter_var($value, FILTER_VALIDATE_URL)) {
             return $value;
         }
-        // Si c'est un chemin local
+
+        if (str_starts_with($value, '/uploads/')) {
+            return asset($value);
+        }
+
+        if (str_starts_with($value, 'uploads/')) {
+            return asset('/' . $value);
+        }
+
         return asset('storage/' . $value);
-    }
-
-    // Scope pour les images principales
-    public function scopePrimary($query)
-    {
-        return $query->where('is_primary', true);
-    }
-
-    // Scope pour trier par ordre
-    public function scopeOrdered($query)
-    {
-        return $query->orderBy('order', 'asc');
     }
 }

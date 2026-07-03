@@ -6,23 +6,38 @@ use App\Models\Reservation;
 use App\Models\Space;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
 
 class ReservationSeeder extends Seeder
 {
     public function run(): void
     {
-        $users = User::where('role', 'user')->get();
-        $spaces = Space::where('status', 'approved')->get();
-
-        if ($users->isEmpty() || $spaces->isEmpty()) {
+        // Vérifier que la table existe
+        if (!Schema::hasTable('reservations')) {
+            $this->command->error('❌ La table "reservations" n\'existe pas.');
+            $this->command->warn('💡 Exécutez d\'abord: php artisan migrate');
             return;
         }
 
-        $reservations = [
+        // Vérifier qu'il y a des utilisateurs et des espaces
+        $users = User::where('role', 'user')->get();
+        $spaces = Space::where('status', 'approved')->get();
+
+        if ($users->isEmpty()) {
+            $this->command->warn('⚠️  Aucun utilisateur trouvé. Exécutez UserSeeder d\'abord.');
+            return;
+        }
+
+        if ($spaces->isEmpty()) {
+            $this->command->warn('⚠️  Aucun espace trouvé. Exécutez SpaceSeeder d\'abord.');
+            return;
+        }
+
+        $this->command->info('📝 Création des réservations...');
+
+        $reservationsData = [
             [
-                'user_id' => $users[0]->id,
-                'space_id' => $spaces[0]->id,
                 'check_in' => Carbon::now()->addDays(15),
                 'check_out' => Carbon::now()->addDays(20),
                 'guests' => 4,
@@ -31,8 +46,6 @@ class ReservationSeeder extends Seeder
                 'status' => 'confirmed',
             ],
             [
-                'user_id' => $users[1]->id,
-                'space_id' => $spaces[1]->id,
                 'check_in' => Carbon::now()->addDays(30),
                 'check_out' => Carbon::now()->addDays(37),
                 'guests' => 2,
@@ -41,8 +54,6 @@ class ReservationSeeder extends Seeder
                 'status' => 'pending',
             ],
             [
-                'user_id' => $users[2]->id,
-                'space_id' => $spaces[2]->id,
                 'check_in' => Carbon::now()->subDays(10),
                 'check_out' => Carbon::now()->subDays(5),
                 'guests' => 3,
@@ -51,8 +62,6 @@ class ReservationSeeder extends Seeder
                 'status' => 'completed',
             ],
             [
-                'user_id' => $users[0]->id,
-                'space_id' => $spaces[3]->id,
                 'check_in' => Carbon::now()->addDays(45),
                 'check_out' => Carbon::now()->addDays(50),
                 'guests' => 2,
@@ -61,8 +70,6 @@ class ReservationSeeder extends Seeder
                 'status' => 'confirmed',
             ],
             [
-                'user_id' => $users[3]->id,
-                'space_id' => $spaces[4]->id,
                 'check_in' => Carbon::now()->addDays(60),
                 'check_out' => Carbon::now()->addDays(65),
                 'guests' => 2,
@@ -71,8 +78,6 @@ class ReservationSeeder extends Seeder
                 'status' => 'pending',
             ],
             [
-                'user_id' => $users[2]->id,
-                'space_id' => $spaces[5]->id,
                 'check_in' => Carbon::now()->subDays(20),
                 'check_out' => Carbon::now()->subDays(17),
                 'guests' => 2,
@@ -81,8 +86,6 @@ class ReservationSeeder extends Seeder
                 'status' => 'completed',
             ],
             [
-                'user_id' => $users[4]->id,
-                'space_id' => $spaces[6]->id,
                 'check_in' => Carbon::now()->addDays(10),
                 'check_out' => Carbon::now()->addDays(15),
                 'guests' => 4,
@@ -91,8 +94,6 @@ class ReservationSeeder extends Seeder
                 'status' => 'confirmed',
             ],
             [
-                'user_id' => $users[1]->id,
-                'space_id' => $spaces[7]->id,
                 'check_in' => Carbon::now()->addDays(25),
                 'check_out' => Carbon::now()->addDays(28),
                 'guests' => 2,
@@ -102,8 +103,37 @@ class ReservationSeeder extends Seeder
             ],
         ];
 
-        foreach ($reservations as $reservation) {
-            Reservation::create($reservation);
+        $createdCount = 0;
+        $errorCount = 0;
+
+        foreach ($reservationsData as $index => $data) {
+            try {
+                // Sélectionner un utilisateur et un espace différents pour chaque réservation
+                $user = $users[$index % $users->count()];
+                $space = $spaces[$index % $spaces->count()];
+
+                Reservation::create([
+                    'user_id' => $user->id,
+                    'space_id' => $space->id,
+                    'check_in' => $data['check_in'],
+                    'check_out' => $data['check_out'],
+                    'guests' => $data['guests'],
+                    'total_price' => $data['total_price'],
+                    'service_fee' => $data['service_fee'],
+                    'status' => $data['status'],
+                ]);
+
+                $createdCount++;
+            } catch (\Exception $e) {
+                $errorCount++;
+                $this->command->error("❌ Erreur réservation #{$index}: " . $e->getMessage());
+            }
+        }
+
+        $this->command->info("✅ {$createdCount} réservations créées avec succès !");
+        
+        if ($errorCount > 0) {
+            $this->command->warn("⚠️  {$errorCount} erreurs rencontrées.");
         }
     }
 }

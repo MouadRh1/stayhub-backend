@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Space;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class SpaceSeeder extends Seeder
 {
@@ -15,6 +16,18 @@ class SpaceSeeder extends Seeder
         if ($owners->isEmpty()) {
             return;
         }
+
+        // Images par défaut pour les espaces
+        $images = [
+            'https://images.unsplash.com/photo-1629140727571-9b5c6f6267b4?w=800',
+            'https://images.unsplash.com/photo-1578898886225-c7c894047899?w=800',
+            'https://images.unsplash.com/photo-1605346434674-a440ca4dc4c0?w=800',
+            'https://images.unsplash.com/photo-1590490359854-dfba19688d70?w=800',
+            'https://images.unsplash.com/photo-1515362778563-6a8d0e44bc0b?w=800',
+            'https://images.unsplash.com/photo-1578898887932-dce23a595ad4?w=800',
+            'https://images.unsplash.com/photo-1685592437742-3b56edb46b15?w=800',
+            'https://images.unsplash.com/photo-1645619179966-1647b5591f80?w=800',
+        ];
 
         $spaces = [
             // Marrakech - Ville Rouge
@@ -246,7 +259,32 @@ class SpaceSeeder extends Seeder
 
         foreach ($spaces as $index => $spaceData) {
             $owner = $owners[$index % $owners->count()];
-            Space::create(array_merge($spaceData, ['user_id' => $owner->id]));
+            
+            // Générer le slug à partir du titre
+            $slug = Str::slug($spaceData['title']) . '-' . time() . '-' . $index;
+            
+            // Choisir une image aléatoire
+            $featuredImage = $images[array_rand($images)];
+            
+            Space::create([
+                'user_id' => $owner->id,
+                'title' => $spaceData['title'],
+                'slug' => $slug,
+                'description' => $spaceData['description'],
+                'location' => $spaceData['location'],
+                'latitude' => $spaceData['latitude'],
+                'longitude' => $spaceData['longitude'],
+                'price_per_night' => $spaceData['price_per_night'],
+                'space_type' => $spaceData['space_type'],
+                'bedrooms' => $spaceData['bedrooms'],
+                'bathrooms' => $spaceData['bathrooms'],
+                'max_guests' => $spaceData['max_guests'],
+                'amenities' => $spaceData['amenities'],
+                'featured_image' => $featuredImage,
+                'status' => $spaceData['status'],
+                'rating' => $spaceData['rating'],
+                'review_count' => $spaceData['review_count'],
+            ]);
         }
 
         // Espaces en attente de validation
@@ -286,7 +324,28 @@ class SpaceSeeder extends Seeder
         ];
 
         foreach ($pendingSpaces as $spaceData) {
-            Space::create(array_merge($spaceData, ['user_id' => $owners->first()->id]));
+            $slug = Str::slug($spaceData['title']) . '-pending-' . time();
+            $featuredImage = $images[array_rand($images)];
+            
+            Space::create([
+                'user_id' => $owners->first()->id,
+                'title' => $spaceData['title'],
+                'slug' => $slug,
+                'description' => $spaceData['description'],
+                'location' => $spaceData['location'],
+                'latitude' => $spaceData['latitude'],
+                'longitude' => $spaceData['longitude'],
+                'price_per_night' => $spaceData['price_per_night'],
+                'space_type' => $spaceData['space_type'],
+                'bedrooms' => $spaceData['bedrooms'],
+                'bathrooms' => $spaceData['bathrooms'],
+                'max_guests' => $spaceData['max_guests'],
+                'amenities' => $spaceData['amenities'],
+                'featured_image' => $featuredImage,
+                'status' => $spaceData['status'],
+                'rating' => $spaceData['rating'],
+                'review_count' => $spaceData['review_count'],
+            ]);
         }
     }
 }

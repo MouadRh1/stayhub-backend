@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('title');
+            $table->string('slug')->unique(); // Slug pour les URLs SEO-friendly
             $table->text('description');
             $table->string('location');
             $table->decimal('latitude', 10, 8)->nullable();
@@ -22,11 +23,18 @@ return new class extends Migration
             $table->integer('bathrooms')->default(1);
             $table->integer('max_guests')->default(2);
             $table->json('amenities')->nullable();
-            $table->json('images')->nullable();
+            $table->string('featured_image')->nullable(); // Image principale (une seule)
             $table->float('rating')->default(0);
             $table->integer('review_count')->default(0);
             $table->enum('status', ['pending', 'approved', 'rejected', 'inactive'])->default('pending');
             $table->timestamps();
+            
+            // Index pour optimiser les recherches
+            $table->index(['location']);
+            $table->index(['space_type']);
+            $table->index(['status', 'created_at']);
+            $table->index(['price_per_night']);
+            $table->index(['rating']);
         });
     }
 

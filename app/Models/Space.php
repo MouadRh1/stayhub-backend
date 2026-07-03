@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Space extends Model
 {
@@ -14,6 +15,7 @@ class Space extends Model
     protected $fillable = [
         'user_id',
         'title',
+        'slug',
         'description',
         'location',
         'latitude',
@@ -24,7 +26,7 @@ class Space extends Model
         'bathrooms',
         'max_guests',
         'amenities',
-        'images',
+        'featured_image',
         'rating',
         'review_count',
         'status',
@@ -32,11 +34,26 @@ class Space extends Model
 
     protected $casts = [
         'amenities' => 'array',
-        'images' => 'array',
         'latitude' => 'decimal:8',
         'longitude' => 'decimal:8',
         'price_per_night' => 'decimal:2',
     ];
+
+    // Boot pour générer le slug
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($space) {
+            $space->slug = Str::slug($space->title) . '-' . time();
+        });
+
+        static::updating(function ($space) {
+            if ($space->isDirty('title')) {
+                $space->slug = Str::slug($space->title) . '-' . time();
+            }
+        });
+    }
 
     // Relations
     public function user()
@@ -64,22 +81,30 @@ class Space extends Model
         return $this->hasMany(SpaceView::class);
     }
 
-    // CORRECTION ICI - La relation images
-    public function images()
+    // Accesseur pour l'URL de l'image
+    public function getFeaturedImageAttribute($value)
     {
-        return $this->hasMany(SpaceImage::class, 'space_id')->orderBy('order', 'asc');
-    }
+        if (!$value) {
+            return null;
+        }
 
-    // Accessors
-    public function getFirstImageAttribute()
-    {
-        $image = $this->images()->first();
-        return $image ? $image->image_path : null;
-    }
+        // Si c'est déjà une URL complète
+        if (filter_var($value, FILTER_VALIDATE_URL)) {
+            return $value;
+        }
 
-    public function getImagesListAttribute()
-    {
-        return $this->images->pluck('image_path')->toArray();
+        // Si le chemin commence par /uploads/
+        if (str_starts_with($value, '/uploads/')) {
+            return asset($value);
+        }
+
+        // Si le chemin commence par uploads/ (sans slash)
+        if (str_starts_with($value, 'uploads/')) {
+            return asset('/' . $value);
+        }
+
+        // Si c'est un chemin local (ex: spaces/nom_image.png)
+        return asset('storage/' . $value);
     }
 
     // Scopes
@@ -96,7 +121,12 @@ class Space extends Model
     public function scopeSearch($query, $search)
     {
         return $query->where('title', 'LIKE', "%{$search}%")
-                    ->orWhere('location', 'LIKE', "%{$search}%")
-                    ->orWhere('description', 'LIKE', "%{$search}%");
+            ->orWhere('location', 'LIKE', "%{$search}%")
+            ->orWhere('description', 'LIKE', "%{$search}%");
     }
+
+    public function images()
+{
+    return $this->hasMany(SpaceImage::class)->orderBy('order');
+}
 }

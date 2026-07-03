@@ -42,6 +42,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/spaces/{id}/images', [SpaceController::class, 'uploadImages']);
     Route::delete('/spaces/images/{id}', [SpaceController::class, 'deleteImage']);
 
+    //SpaceImage
+    Route::post('/spaces/{id}/gallery', [SpaceController::class, 'uploadGalleryImages']);
+    Route::delete('/spaces/{spaceId}/gallery/{imageId}', [SpaceController::class, 'deleteGalleryImage']);
+
     // Reservations
     Route::post('/reservations', [ReservationController::class, 'store']);
     Route::get('/reservations', [ReservationController::class, 'index']);
@@ -94,6 +98,6 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
 
     Route::put('/reservations/{id}', [AdminController::class, 'updateReservation']); // AJOUTER
     Route::delete('/reservations/{id}', [AdminController::class, 'deleteReservation']); // AJOUTER
-    
+
     Route::get('/chatbot/stats', [ChatbotController::class, 'stats']);
 });
